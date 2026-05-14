@@ -109,7 +109,9 @@ export default function ThreeModelViewer({ url }: ThreeModelViewerProps) {
       (err) => {
         if (isCancelled) return;
         console.error(`Error loading model from ${url}:`, err);
-        setError(err.message || "Failed to load model");
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to load model";
+        setError(errorMessage);
       },
     );
 
@@ -138,8 +140,8 @@ export default function ThreeModelViewer({ url }: ThreeModelViewerProps) {
 
       // Explicitly dispose all geometries, materials, and textures to prevent VRAM memory leaks
       scene.traverse((object) => {
-        if (!object.isMesh) return;
         const mesh = object as THREE.Mesh;
+        if (!mesh || !mesh.isMesh) return;
 
         if (mesh.geometry) {
           mesh.geometry.dispose();

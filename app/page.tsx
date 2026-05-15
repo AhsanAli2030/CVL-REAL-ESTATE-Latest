@@ -1,16 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import ThreeModelViewer from "./components/ThreeModelViewer";
+import { useAuth } from "@/contexts/AuthContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Home() {
+  const { user, login, logout, isAuthenticated } = useAuth();
+  const [signInPulse, setSignInPulse] = useState(false);
+  const pulseTimeoutRef = useRef<number | null>(null);
   const containerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -18,6 +22,26 @@ export default function Home() {
   const cloudRightRef = useRef<HTMLImageElement>(null);
   const cloudLeftRef = useRef<HTMLImageElement>(null);
   const logoMaskRef = useRef<HTMLDivElement>(null);
+
+  const handleTakeDemoClick = () => {
+    if (!isAuthenticated) {
+      if (pulseTimeoutRef.current) {
+        window.clearTimeout(pulseTimeoutRef.current);
+      }
+
+      setSignInPulse(false);
+      window.requestAnimationFrame(() => {
+        setSignInPulse(true);
+        pulseTimeoutRef.current = window.setTimeout(() => {
+          setSignInPulse(false);
+          pulseTimeoutRef.current = null;
+        }, 320);
+      });
+      return;
+    }
+
+    // Add demo navigation here if needed when authenticated
+  };
 
   // New section refs
   const nextSectionRef = useRef<HTMLDivElement>(null);
@@ -31,6 +55,16 @@ export default function Home() {
   const timelinePanelsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Cleanup any outstanding pulse timer when the component unmounts
+    return () => {
+      if (pulseTimeoutRef.current) {
+        window.clearTimeout(pulseTimeoutRef.current);
+        pulseTimeoutRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     // Initialize Lenis for smooth scrolling
     const lenis = new Lenis({
       duration: 2.0, // increased duration for smoother, slower scrolling
@@ -39,7 +73,7 @@ export default function Home() {
       gestureOrientation: "vertical",
       smoothWheel: true,
       wheelMultiplier: 1,
-      smoothTouch: false,
+      // smoothTouch: false,
       touchMultiplier: 2,
     });
 
@@ -373,20 +407,83 @@ export default function Home() {
           <span style={{ cursor: "pointer" }}>About ⌄</span>
         </div>
 
-        <button
-          style={{
-            backgroundColor: "#111",
-            color: "#fff",
-            border: "none",
-            padding: "12px 30px",
-            fontSize: "16px",
-            borderRadius: "30px",
-            cursor: "pointer",
-            fontFamily: "'Times New Roman', serif",
-          }}
-        >
-          Sign In
-        </button>
+        {isAuthenticated ? (
+          <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt="Avatar"
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  display: "block",
+                }}
+                crossOrigin="anonymous"
+                referrerPolicy="no-referrer"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  backgroundColor: "#444",
+                  color: "#fff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "14px",
+                  fontWeight: "700",
+                }}
+              >
+                {user?.name?.charAt(0).toUpperCase() || "U"}
+              </div>
+            )}
+            <span style={{ fontSize: "16px", fontWeight: "bold" }}>
+              {user?.name || user?.email}
+            </span>
+            <button
+              type="button"
+              onClick={logout}
+              style={{
+                backgroundColor: "#111",
+                color: "#fff",
+                border: "none",
+                padding: "8px 20px",
+                fontSize: "14px",
+                borderRadius: "30px",
+                cursor: "pointer",
+                fontFamily: "'Times New Roman', serif",
+              }}
+            >
+              Sign Out
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={login}
+            style={{
+              backgroundColor: "#111",
+              color: "#fff",
+              border: "none",
+              padding: "12px 30px",
+              fontSize: "16px",
+              borderRadius: "30px",
+              cursor: "pointer",
+              fontFamily: "'Times New Roman', serif",
+              transform: signInPulse ? "scale(1.08)" : "scale(1)",
+              transition: "transform 0.16s ease-in-out",
+            }}
+          >
+            Sign In
+          </button>
+        )}
       </nav>
 
       <section
@@ -437,6 +534,8 @@ export default function Home() {
           </p>
           <button
             className="hero-element"
+            type="button"
+            onClick={handleTakeDemoClick}
             style={{
               backgroundColor: "#000",
               color: "#fff",
@@ -450,6 +549,8 @@ export default function Home() {
               alignItems: "center",
               gap: "10px",
               margin: "0 auto",
+              transform: signInPulse ? "scale(1.08)" : "scale(1)",
+              transition: "transform 0.16s ease-in-out",
             }}
           >
             Take Demo

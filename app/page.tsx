@@ -15,6 +15,12 @@ export default function Home() {
   const { user, login, logout, isAuthenticated } = useAuth();
   const [signInPulse, setSignInPulse] = useState(false);
   const pulseTimeoutRef = useRef<number | null>(null);
+
+  const handleNavClick = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
   const containerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -67,13 +73,14 @@ export default function Home() {
   useEffect(() => {
     // Initialize Lenis for smooth scrolling
     const lenis = new Lenis({
-      duration: 2.0, // increased duration for smoother, slower scrolling
+      duration: 5.0, // Extremely slow gliding stop
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
+      normalizeWheel: true, // Normalizes wheel inputs to prevent ultra-fast scrolling
+      wheelMultiplier: 0.08, // Drastically restricts max scroll distance per tick for very slow downward movement
+      touchMultiplier: 0.3, // Drastically reduces scroll speed for touch devices
     });
 
     function raf(time: number) {
@@ -88,27 +95,25 @@ export default function Home() {
       const scrollY = window.scrollY;
 
       if (navRef.current) {
-        // Navbar fades out and moves up smoothly as you scroll down
-        const navOpacity = Math.max(0, 1 - Math.max(0, scrollY - 20) / 100);
-        const navY = -Math.min(1, Math.max(0, scrollY - 20) / 100) * 100;
+        // Trigger a single sliding animation based on scroll threshold
+        const navY = scrollY > 50 ? -120 : 0; // Moves completely out of view at once
 
         gsap.to(navRef.current, {
           y: navY,
-          opacity: navOpacity,
-          duration: 0.1,
-          ease: "none",
+          duration: 0.6, // Longer duration for a polished exit/entry
+          ease: "power3.out", // Stronger easing for a confident slide
         });
       }
 
       if (heroRef.current) {
-        // Heading starts disappearing at the same time the navbar does (scrollY > 50)
-        // Made the divisor a bit larger (150) so it fades out a bit slower
-        const opacity = Math.max(0, 1 - Math.max(0, scrollY - 50) / 150);
+        // Heading starts disappearing immediately as scroll starts
+        // Decreased divisor to 200 so it fades out faster
+        const opacity = Math.max(0, 1 - scrollY / 200);
         gsap.to(heroRef.current, {
           opacity: opacity,
-          y: Math.max(0, scrollY - 50) * 0.3, // Adds a slight parallax effect too
-          duration: 0.1,
-          ease: "none",
+          y: scrollY * 0.3, // Continuous slight parallax effect
+          duration: 0.4,
+          ease: "power1.out",
         });
       }
 
@@ -117,53 +122,53 @@ export default function Home() {
         // Phase 1 (0 to 300px): House moves up
         // Phase 2 (300px+): House disappears and text mask fades in over it
         const houseY = -scrollY * 0.2;
-        const houseOpacity = Math.max(0, 1 - Math.max(0, scrollY - 200) / 300); // Fades out after 200px
+        const houseOpacity = Math.max(0, 1 - Math.max(0, scrollY - 200) / 600); // Fades out after 200px
 
         gsap.to(houseRef.current, {
           y: houseY,
           opacity: houseOpacity, // house disappears
-          duration: 0.1,
-          ease: "none",
+          duration: 0.4,
+          ease: "power1.out",
         });
 
         // The text mask slowly appears, then fades out as you scroll deeper!
-        let maskOpacity = Math.min(1, Math.max(0, scrollY - 200) / 200);
-        if (scrollY > 700) {
-          maskOpacity = Math.max(0, 1 - (scrollY - 700) / 200); // Fades out between 700px and 900px
+        let maskOpacity = Math.min(1, Math.max(0, scrollY - 200) / 400);
+        if (scrollY > 900) {
+          maskOpacity = Math.max(0, 1 - (scrollY - 900) / 400); // Fades out between 900px and 1300px
         }
 
-        const scale = 1.5 - Math.min(1, Math.max(0, scrollY - 200) / 200) * 0.5; // Starts larger and shrinks slightly as it forms to 1x scale
+        const scale = 1.5 - Math.min(1, Math.max(0, scrollY - 200) / 400) * 0.5; // Starts larger and shrinks slightly as it forms to 1x scale
 
         gsap.to(logoMaskRef.current, {
-          y: Math.min(scrollY, 1000), // stop pinning after 1000px so it naturally scrolls away with the page
+          y: Math.min(scrollY, 1200), // stop pinning after 1200px so it naturally scrolls away with the page
           opacity: maskOpacity,
           scale: scale,
-          duration: 0.1,
-          ease: "none",
+          duration: 0.4,
+          ease: "power1.out",
         });
       }
 
       if (cloudRightRef.current) {
         // Fade out and move the right cloud slightly as you scroll
-        const opacity = Math.max(0, 1 - scrollY / 200);
+        const opacity = Math.max(0, 1 - scrollY / 600);
         gsap.to(cloudRightRef.current, {
           opacity: opacity,
           x: scrollY * 0.1, // Move it further right
           y: -scrollY * 0.1, // Parallax move up
-          duration: 0.1,
-          ease: "none",
+          duration: 0.4,
+          ease: "power1.out",
         });
       }
 
       if (cloudLeftRef.current) {
         // Fade out and move the left cloud slightly as you scroll
-        const opacity = Math.max(0, 1 - scrollY / 200);
+        const opacity = Math.max(0, 1 - scrollY / 600);
         gsap.to(cloudLeftRef.current, {
           opacity: opacity,
           x: -scrollY * 0.1, // Move it further left
           y: -scrollY * 0.1, // Parallax move up
-          duration: 0.1,
-          ease: "none",
+          duration: 0.4,
+          ease: "power1.out",
         });
       }
     };
@@ -178,7 +183,7 @@ export default function Home() {
           trigger: nextSectionRef.current,
           start: "top center", // Animation starts when section touches the center of the viewport
           end: "bottom bottom",
-          scrub: 1, // Smoothly link animation to scrollbar
+          scrub: 2, // Smoothly link animation to scrollbar
         },
       });
     }
@@ -192,7 +197,7 @@ export default function Home() {
           trigger: fillHeadingRef.current,
           start: "top 80%", // Animates when it comes into view
           end: "top 40%",
-          scrub: 1,
+          scrub: 2,
         },
       });
     }
@@ -213,7 +218,7 @@ export default function Home() {
             trigger: videoRef.current,
             start: "top 85%", // Starts animating when video is 85% down the viewport
             end: "top 30%",
-            scrub: 1,
+            scrub: 2,
           },
         },
       );
@@ -236,7 +241,7 @@ export default function Home() {
             trigger: arrowsRef.current,
             start: "top 90%", // Trigger when arrows reach 90%
             end: "top 40%",
-            scrub: 1, // Smooth scrolling animation
+            scrub: 2, // Smooth scrolling animation
           },
         },
       );
@@ -255,7 +260,7 @@ export default function Home() {
         scrollTrigger: {
           trigger: timelineWrapperRef.current,
           pin: true,
-          scrub: 1,
+          scrub: 2,
           snap: 1 / (panels.length - 1),
           // Amount of scrolling it takes to go through the timeline.
           // Increasing the multiplier makes it longer to scroll through.
@@ -391,19 +396,25 @@ export default function Home() {
         </div>
 
         <div
-          style={{
-            display: "flex",
-            gap: "30px",
-            fontSize: "18px",
-            alignItems: "center",
-          }}
+          className="flex items-center gap-10"
+          style={{ fontFamily: "var(--font-inter), sans-serif" }}
         >
-          <span style={{ cursor: "pointer" }}>Search</span>
-          <span style={{ cursor: "pointer" }}>Agents</span>
-          <span style={{ cursor: "pointer" }}>Join</span>
-          <span style={{ cursor: "pointer" }}>Paperwork ⌄</span>
-          <span style={{ cursor: "pointer" }}>Resources ⌄</span>
-          <span style={{ cursor: "pointer" }}>About ⌄</span>
+          {[
+            { label: "Houses", id: "houses" },
+            { label: "Demo Video", id: "demo-video-target" },
+            { label: "About", id: "about" },
+          ].map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={handleNavClick(item.id)}
+              className="group relative cursor-pointer text-[15px] font-medium tracking-wide text-[#333] transition-colors duration-300 hover:text-black"
+              style={{ textDecoration: "none" }}
+            >
+              {item.label}
+              <span className="absolute -bottom-1 left-0 h-[2px] w-0 bg-black transition-all duration-300 ease-out group-hover:w-full"></span>
+            </a>
+          ))}
         </div>
 
         {isAuthenticated ? (
@@ -457,7 +468,8 @@ export default function Home() {
                 fontSize: "14px",
                 borderRadius: "30px",
                 cursor: "pointer",
-                fontFamily: "'Times New Roman', serif",
+                fontFamily: "var(--font-inter), sans-serif",
+                fontWeight: "500",
               }}
             >
               Sign Out
@@ -472,10 +484,12 @@ export default function Home() {
               color: "#fff",
               border: "none",
               padding: "12px 30px",
-              fontSize: "16px",
+              fontSize: "15px",
               borderRadius: "30px",
               cursor: "pointer",
-              fontFamily: "'Times New Roman', serif",
+              fontFamily: "var(--font-inter), sans-serif",
+              fontWeight: "500",
+              letterSpacing: "0.5px",
               transform: signInPulse ? "scale(1.08)" : "scale(1)",
               transition: "transform 0.16s ease-in-out",
             }}
@@ -680,6 +694,7 @@ export default function Home() {
 
       {/* New Next Section with Smoke overlapping into it */}
       <section
+        id="demo-video"
         ref={nextSectionRef}
         style={{
           width: "100%",
@@ -767,6 +782,7 @@ export default function Home() {
           </div>
 
           <div
+            id="demo-video-target"
             style={{
               width: "100%",
               position: "relative",
@@ -880,6 +896,7 @@ export default function Home() {
 
       {/* New Black Background Section */}
       <section
+        id="houses"
         style={{
           width: "100%",
           backgroundColor: "#111",
@@ -992,6 +1009,7 @@ export default function Home() {
 
       {/* Footer Section */}
       <footer
+        id="about"
         style={{
           width: "100%",
           backgroundColor: "#111",
@@ -1163,15 +1181,8 @@ export default function Home() {
           <div style={{ display: "flex", gap: "1.5vw", flexWrap: "wrap" }}>
             <span style={{ cursor: "pointer" }}>Terms</span>
             <span style={{ cursor: "pointer" }}>Privacy policy</span>
-            <span style={{ cursor: "pointer" }}>Fair Housing Notice</span>
-            <span style={{ cursor: "pointer" }}>Operating Procedure</span>
+
             <span style={{ cursor: "pointer" }}>Press</span>
-            <span style={{ cursor: "pointer" }}>
-              Housing Choice Vouchers Welcome
-            </span>
-            <span style={{ cursor: "pointer" }}>
-              Se Aceptan Vales de Elección de Vivienda
-            </span>
           </div>
           <div style={{ display: "flex", gap: "2vw" }}>
             <span>CVL@PIEAS Real Estate</span>

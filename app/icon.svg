@@ -1,0 +1,30 @@
+<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- The 'C' curve -->
+  <path
+    d="M 130 55 A 60 60 0 1 0 130 145"
+    fill="none"
+    stroke="#111"
+    stroke-width="20"
+    stroke-linecap="square"
+  />
+
+  <!-- The vertical 'I' or 'l' line inside -->
+  <rect x="75" y="55" width="16" height="90" fill="#111" />
+
+  <!-- The right-pointing triangle for 'V' pointing inward -->
+  <polygon points="100,100 160,50 160,150" fill="#111" />
+
+  <!-- The text below -->
+  <text
+    x="100"
+    y="225"
+    font-family="Arial, sans-serif"
+    font-size="32"
+    font-weight="bold"
+    fill="#111"
+    text-anchor="middle"
+    letter-spacing="1"
+  >
+    CVL@PIEAS
+  </text>
+</svg>

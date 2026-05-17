@@ -62,7 +62,7 @@ export default function Home() {
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      normalizeWheel: true, // Normalizes wheel inputs to prevent ultra-fast scrolling
+      // normalizeWheel: true, // Normalizes wheel inputs to prevent ultra-fast scrolling
       wheelMultiplier: 0.08, // Drastically restricts max scroll distance per tick for very slow downward movement
       touchMultiplier: 0.3, // Drastically reduces scroll speed for touch devices
     });

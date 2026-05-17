@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import ThreeModelViewer from "./components/ThreeModelViewer";
+// import ThreeModelViewer from "./components/ThreeModelViewer";
 import { useAuth } from "@/contexts/AuthContext";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -30,23 +30,7 @@ export default function Home() {
   const logoMaskRef = useRef<HTMLDivElement>(null);
 
   const handleTakeDemoClick = () => {
-    if (!isAuthenticated) {
-      if (pulseTimeoutRef.current) {
-        window.clearTimeout(pulseTimeoutRef.current);
-      }
-
-      setSignInPulse(false);
-      window.requestAnimationFrame(() => {
-        setSignInPulse(true);
-        pulseTimeoutRef.current = window.setTimeout(() => {
-          setSignInPulse(false);
-          pulseTimeoutRef.current = null;
-        }, 320);
-      });
-      return;
-    }
-
-    // Add demo navigation here if needed when authenticated
+    window.open("http://localhost:7806", "_blank");
   };
 
   // New section refs
@@ -403,11 +387,14 @@ export default function Home() {
             { label: "Houses", id: "houses" },
             { label: "Demo Video", id: "demo-video-target" },
             { label: "About", id: "about" },
+            { label: "Virtual Tour", url: "http://localhost:7805" },
           ].map((item) => (
             <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={handleNavClick(item.id)}
+              key={item.label}
+              href={item.url || `#${item.id}`}
+              onClick={item.id ? handleNavClick(item.id) : undefined}
+              target={item.url ? "_blank" : undefined}
+              rel={item.url ? "noopener noreferrer" : undefined}
               className="group relative cursor-pointer text-[15px] font-medium tracking-wide text-[#333] transition-colors duration-300 hover:text-black"
               style={{ textDecoration: "none" }}
             >
@@ -941,7 +928,26 @@ export default function Home() {
             height: "100vh",
           }}
         >
-          {[1, 2, 3].map((num) => (
+          {[
+            {
+              num: 1,
+              name: "Spacious Split Level 1 Kanal House",
+              description:
+                "A distinctive 1 Kanal split-level house featuring double-height spaces, multiple living areas, and a staggered floor plan on a 50x90 plot.",
+            },
+            {
+              num: 2,
+              name: "Modern And Sleek House Design",
+              description:
+                "A modern, approx. 11-Marla house featuring a sleek open layout, double-height spaces, and a central patio on a 38x74 plot.",
+            },
+            {
+              num: 3,
+              name: "Latest Modern 1 Kanal House",
+              description:
+                "A contemporary 1 Kanal house design featuring a spacious layout with a basement, ground floor, first floor, and second floor, along with a private lift.",
+            },
+          ].map(({ num, name, description }) => (
             <div
               key={num}
               className="timeline-panel"
@@ -973,8 +979,8 @@ export default function Home() {
                 >
                   {num}
                 </div>
-                <h3 style={{ fontSize: "3vw", marginTop: "2vh" }}>
-                  Feature House {num}
+                <h3 style={{ fontSize: "2vw", marginTop: "2vh" }}>
+                  {name}
                 </h3>
                 <p
                   style={{
@@ -984,8 +990,7 @@ export default function Home() {
                     maxWidth: "80%",
                   }}
                 >
-                  Explore the beauty and architecture of our carefully selected
-                  premium properties. Scroll to view the next destination.
+                  {description}
                 </p>
               </div>
 
@@ -1000,7 +1005,18 @@ export default function Home() {
                   backgroundColor: "#222", // Add subtle background color
                 }}
               >
-                <ThreeModelViewer url={`/House_${num}_opt.glb`} />
+                {/* <ThreeModelViewer url={`/House_${num}_opt.glb`} /> */}
+                <img
+                  src={`/House_${num}.png`}
+                  alt={`Feature House ${num}`}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                    borderRadius: "20px",
+                  }}
+                />
               </div>
             </div>
           ))}

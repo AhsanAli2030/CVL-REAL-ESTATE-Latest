@@ -779,7 +779,7 @@ export default function Home() {
           >
             <video
               ref={videoRef}
-              src="/why-us.mp4"
+              src="https://pern-my.sharepoint.com/:v:/g/personal/bscs2223_pieas_edu_pk/IQCXLttOydv_SKnJDK6X5niyAUMDv0yC48bORh9TZGayn3I?download=1"
               autoPlay
               loop
               muted

@@ -463,26 +463,49 @@ export default function Home() {
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={login}
-            style={{
-              backgroundColor: "#111",
-              color: "#fff",
-              border: "none",
-              padding: "12px 30px",
-              fontSize: "15px",
-              borderRadius: "30px",
-              cursor: "pointer",
-              fontFamily: "var(--font-inter), sans-serif",
-              fontWeight: "500",
-              letterSpacing: "0.5px",
-              transform: signInPulse ? "scale(1.08)" : "scale(1)",
-              transition: "transform 0.16s ease-in-out",
-            }}
-          >
-            Sign In
-          </button>
+          <>
+            {/* <button
+              type="button"
+              onClick={login}
+              style={{
+                backgroundColor: "#111",
+                color: "#fff",
+                border: "none",
+                padding: "12px 30px",
+                fontSize: "15px",
+                borderRadius: "30px",
+                cursor: "pointer",
+                fontFamily: "var(--font-inter), sans-serif",
+                fontWeight: "500",
+                letterSpacing: "0.5px",
+                transform: signInPulse ? "scale(1.08)" : "scale(1)",
+                transition: "transform 0.16s ease-in-out",
+              }}
+            >
+              Sign In
+            </button> */}
+            <a
+              href="http://localhost:7805"
+              style={{
+                backgroundColor: "#111",
+                color: "#fff",
+                border: "none",
+                padding: "12px 30px",
+                fontSize: "15px",
+                borderRadius: "30px",
+                cursor: "pointer",
+                fontFamily: "var(--font-inter), sans-serif",
+                fontWeight: "500",
+                letterSpacing: "0.5px",
+                textDecoration: "none",
+                display: "inline-block",
+                transform: signInPulse ? "scale(1.08)" : "scale(1)",
+                transition: "transform 0.16s ease-in-out",
+              }}
+            >
+              Take Demo
+            </a>
+          </>
         )}
       </nav>
 

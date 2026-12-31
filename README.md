@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Virtual Agent for Real Estate: the website
 
-## Getting Started
+The website of **Virtual Agent for Real Estate**, a final year project at the Pakistan Institute of Engineering and Applied Sciences (PIEAS).
 
-First, run the development server:
+**Live:** https://cvl-real-estate-latest.vercel.app
+
+![The first screen of the website](docs/hero.jpg)
+
+## The project
+
+A buyer picks one of three houses, walks through a 3D copy of it built in Unreal Engine 5, and asks a virtual agent questions out loud. The agent is a MetaHuman character. It answers in speech, from the facts of that house and from what the visitor is looking at when they ask.
+
+The project has four parts. This repository holds the first.
+
+| Part | What it does | Where it is |
+|---|---|---|
+| Website | Presents the project, its houses and its demo video, and opens the tour | This repository |
+| Backend | Answers the visitor's questions about a house, and handles sign-in | [FYP_VR_RE_BACKEND](https://github.com/AhsanAli2030/FYP_VR_RE_BACKEND) |
+| Speech services | Turn the visitor's speech into text (Whisper) and the answer into speech (Piper) | Python, described in the thesis |
+| Unreal Engine project | The houses, the tour and the agent | Kept in Diversion, private |
+
+## What the website shows
+
+![The demo video on the page, showing the virtual agent](docs/video.jpg)
+
+- **A first screen** that names the project and offers the demo.
+- **A narrated demo video** of the tour: the menu, the zones of the housing colony, a walk through a house, and the agent.
+- **The three houses** that can be visited, each with a picture and a short description.
+- **Buttons that open the tour** on the computer that runs it. Everywhere else they lead to the video.
+
+![One of the three houses on the page](docs/houses.jpg)
+
+## Run it
+
+You need Node.js 20.9 or later.
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3003.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the site on port 3003 and reloads it when a file changes |
+| `npm run build` | Builds the site for production |
+| `npm start` | Serves the production build |
+| `npm run lint` | Checks the code with ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Settings
 
-## Learn More
+Every setting is optional. They go in `.env.local`.
 
-To learn more about Next.js, take a look at the following resources:
+| Setting | What it is | If you leave it out |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Address of the backend, used for sign-in | `http://localhost:3000` |
+| `NEXT_PUBLIC_TOUR_URL` | Address opened by "Virtual Tour" and by "Take Demo" in the header | See below |
+| `NEXT_PUBLIC_DEMO_URL` | Address opened by "Take Demo" on the first screen | See below |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Where the tour buttons go
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Unreal Engine renders the tour on one computer, so the tour has no public address. The buttons decide like this:
 
-## Deploy on Vercel
+1. If the setting is present, they open that address.
+2. If it is not, and the site is running on `localhost`, they open the tour on that same computer: `http://localhost:7805` for "Virtual Tour" and the header's "Take Demo", and `http://localhost:7806` for the first screen's "Take Demo".
+3. Anywhere else, which includes the public site, they scroll to the demo video.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How it is built
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 16 with the App Router, React 19 and TypeScript
+- Tailwind CSS 4
+- GSAP with ScrollTrigger for the scroll animations, and Lenis for smooth scrolling
+- Framer Motion on the sign-in page
+- three.js for the house model viewer
+- Hosted on Vercel
+
+## Where things are
+
+```
+app/
+  page.tsx                          The whole landing page
+  layout.tsx                        Fonts and the page title
+  login/page.tsx                    Sign-in page (Google, through the backend)
+  components/ThreeModelViewer.tsx   three.js viewer for the house models
+components/ui/                      Button and background used by the sign-in page
+contexts/AuthContext.tsx            Who is signed in
+lib/auth.service.ts                 Calls to the backend's sign-in routes
+public/                             Pictures, the house models and the demo video
+docs/                               Pictures for this README
+```
+
+## Known limits
+
+- The tour itself is not on the web. It needs the computer that runs Unreal Engine, so visitors to the public site get the video.
+- Sign-in needs the backend, and the public site is not connected to one. The Sign In button is switched off on the home page, and `/login` is reachable only by its address.
+- The page is laid out for desktop screens. It is not adapted to phones yet.
+- The 3D model viewer is switched off in the page, and the houses appear as pictures.
+
+## Credits
+
+Virtual Agent for Real Estate is the joint work of **Hanana Asif** and **Muhammad Ahsan Ali**, supervised by **Dr. Naeem Akhter**, at the Department of Computer and Information Sciences, PIEAS (2026).
+
+More of Ahsan's work is at https://ahsanalidev.vercel.app.

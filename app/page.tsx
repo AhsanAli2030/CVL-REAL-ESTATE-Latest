@@ -11,6 +11,12 @@ import { useAuth } from "@/contexts/AuthContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Where the virtual tour is streamed. Both are optional: see `tourAddress` below and the README. */
+const TOUR_URL = process.env.NEXT_PUBLIC_TOUR_URL;
+const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL;
+const LOCAL_TOUR_URL = "http://localhost:7805";
+const LOCAL_DEMO_URL = "http://localhost:7806";
+
 export default function Home() {
   const { user, login, logout, isAuthenticated } = useAuth();
   const [signInPulse, setSignInPulse] = useState(false);
@@ -29,9 +35,35 @@ export default function Home() {
   const cloudLeftRef = useRef<HTMLImageElement>(null);
   const logoMaskRef = useRef<HTMLDivElement>(null);
 
-  const handleTakeDemoClick = () => {
-    window.open("http://localhost:7806", "_blank");
+  /**
+   * The virtual tour is streamed by Unreal Engine from one computer, so it is only reachable where
+   * an address for it is known: the one set in the environment, or failing that localhost when this
+   * site itself runs on that computer. Anywhere else the buttons lead to the demo video instead.
+   */
+  const tourAddress = (kind: "tour" | "demo"): string | null => {
+    const set = kind === "tour" ? TOUR_URL : DEMO_URL;
+    if (set) return set;
+    const onTourComputer = ["localhost", "127.0.0.1"].includes(
+      window.location.hostname,
+    );
+    if (!onTourComputer) return null;
+    return kind === "tour" ? LOCAL_TOUR_URL : LOCAL_DEMO_URL;
   };
+
+  const openTour =
+    (kind: "tour" | "demo", newTab: boolean) => (e: React.MouseEvent) => {
+      e.preventDefault();
+      const address = tourAddress(kind);
+      if (!address) {
+        document
+          .getElementById("demo-video-target")
+          ?.scrollIntoView({ behavior: "smooth" });
+      } else if (newTab) {
+        window.open(address, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = address;
+      }
+    };
 
   // New section refs
   const nextSectionRef = useRef<HTMLDivElement>(null);
@@ -387,14 +419,14 @@ export default function Home() {
             { label: "Houses", id: "houses" },
             { label: "Demo Video", id: "demo-video-target" },
             { label: "About", id: "about" },
-            { label: "Virtual Tour", url: "http://localhost:7805" },
+            { label: "Virtual Tour", id: "demo-video-target", tour: true },
           ].map((item) => (
             <a
               key={item.label}
-              href={item.url || `#${item.id}`}
-              onClick={item.id ? handleNavClick(item.id) : undefined}
-              target={item.url ? "_blank" : undefined}
-              rel={item.url ? "noopener noreferrer" : undefined}
+              href={`#${item.id}`}
+              onClick={
+                item.tour ? openTour("tour", true) : handleNavClick(item.id)
+              }
               className="group relative cursor-pointer text-[15px] font-medium tracking-wide text-[#333] transition-colors duration-300 hover:text-black"
               style={{ textDecoration: "none" }}
             >
@@ -485,7 +517,8 @@ export default function Home() {
               Sign In
             </button> */}
             <a
-              href="http://localhost:7805"
+              href="#demo-video-target"
+              onClick={openTour("tour", false)}
               style={{
                 backgroundColor: "#111",
                 color: "#fff",
@@ -558,7 +591,7 @@ export default function Home() {
           <button
             className="hero-element"
             type="button"
-            onClick={handleTakeDemoClick}
+            onClick={openTour("demo", true)}
             style={{
               backgroundColor: "#000",
               color: "#fff",
@@ -802,11 +835,15 @@ export default function Home() {
           >
             <video
               ref={videoRef}
-              src="https://pern-my.sharepoint.com/:v:/g/personal/bscs2223_pieas_edu_pk/IQCXLttOydv_SKnJDK6X5niyAUMDv0yC48bORh9TZGayn3I?download=1"
+              src="/why-us.mp4"
+              poster="/why-us-poster.jpg"
               autoPlay
               loop
               muted
               playsInline
+              controls
+              preload="metadata"
+              aria-label="Virtual Agent for Real Estate: a narrated walkthrough of the virtual tour"
               style={{
                 width: "100%",
                 height: "auto",

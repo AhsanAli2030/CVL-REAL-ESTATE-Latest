@@ -638,6 +638,7 @@ export default function Home() {
             height: "100vh",
             position: "relative",
             zIndex: 5, // Keep this higher than the hero text (which is 1)
+            pointerEvents: "none", // decoration only: it slides over the first screen's button
           }}
         />
 
@@ -717,6 +718,7 @@ export default function Home() {
             right: "-50%",
             top: "5%",
             zIndex: 10,
+            pointerEvents: "none", // decoration only: clicks go to the button underneath
           }}
         />
 
@@ -731,6 +733,7 @@ export default function Home() {
             left: "-50%",
             top: "10%",
             zIndex: 10,
+            pointerEvents: "none", // decoration only: clicks go to the button underneath
           }}
         />
       </section>

@@ -15,7 +15,7 @@ The project has four parts. This repository holds the first.
 | Part | What it does | Where it is |
 |---|---|---|
 | Website | Presents the project, its houses and its demo video, and opens the tour | This repository |
-| Backend | Answers the visitor's questions about a house, and handles sign-in | [FYP_VR_RE_BACKEND](https://github.com/AhsanAli2030/FYP_VR_RE_BACKEND) |
+| Backend | Answers the visitor's questions about a house, and handles sign-in | A NestJS service in its own repository, private for now |
 | Speech services | Turn the visitor's speech into text (Whisper) and the answer into speech (Piper) | Python, described in the thesis |
 | Unreal Engine project | The houses, the tour and the agent | Kept in Diversion, private |
 

@@ -4,6 +4,10 @@ The website of **Virtual Agent for Real Estate**, a final year project at the Pa
 
 **Live:** https://cvl-real-estate-latest.vercel.app
 
+**The whole project, explained:** https://ahsanalidev.vercel.app/work/virtual-agent
+
+**The thesis:** [Virtual Agent for Real Estate (PDF, 64 pages)](https://ahsanalidev.vercel.app/papers/virtual-agent-for-real-estate-thesis.pdf)
+
 ![The first screen of the website](docs/hero.jpg)
 
 ## The project
@@ -16,7 +20,7 @@ The project has four parts. This repository holds the first.
 |---|---|---|
 | Website | Presents the project, its houses and its demo video, and opens the tour | This repository |
 | Backend | Answers the visitor's questions about a house, and handles sign-in | A NestJS service in its own repository, private for now |
-| Speech services | Turn the visitor's speech into text (Whisper) and the answer into speech (Piper) | Python, described in the thesis |
+| Speech services | Turn the visitor's speech into text (Whisper) and the answer into speech (Piper) | Python, described in [the thesis](https://ahsanalidev.vercel.app/papers/virtual-agent-for-real-estate-thesis.pdf) |
 | Unreal Engine project | The houses, the tour and the agent | Kept in Diversion, private |
 
 ## What the website shows
